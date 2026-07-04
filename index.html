@@ -1,0 +1,1562 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lab Maya Puisi - SMAN 1 Sukasada</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display for Literary feel & Inter for UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-serif {
+      font-family: 'Playfair Display', serif;
+    }
+    /* Hide scrollbar for clean app-like interface */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Custom Color Variables for Premium Spruce & Cream theme */
+    :root {
+      --color-cream: #f4efe2;
+      --color-cream-dark: #dfd8c8;
+      --color-spruce-dark: #020f07;
+      --color-spruce-panel: #061c10;
+      --color-gold: #d4af37;
+    }
+  </style>
+</head>
+<body class="bg-[#020f07] text-stone-100 h-screen w-screen overflow-hidden flex flex-col justify-between p-3 select-none">
+
+  <!-- SPLASH SCREEN / LOADING SCREEN -->
+  <div id="splash-screen" class="fixed inset-0 bg-[#020f07] z-50 flex items-center justify-center p-6 transition-all duration-700 opacity-100">
+    <div class="max-w-4xl w-full bg-[#061c10] border border-emerald-900/40 rounded-3xl overflow-hidden shadow-2xl grid grid-cols-12 h-[480px]">
+      
+      <!-- Left Panel: Aesthetic Photo / Fallback Image -->
+      <div class="col-span-5 relative bg-emerald-950 flex items-center justify-center overflow-hidden border-r border-emerald-900/40">
+        <img 
+          src="https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=600&q=80" 
+          alt="Pena Bulu dan Kertas Puisi Tradisional" 
+          class="absolute inset-0 w-full h-full object-cover opacity-45 mix-blend-luminosity hover:scale-105 transition duration-700"
+          onerror="this.style.display='none'; document.getElementById('splash-svg-fallback').classList.remove('hidden');"
+        />
+        <!-- Fallback SVG jika koneksi offline -->
+        <div id="splash-svg-fallback" class="hidden text-center p-4 z-10">
+          <i data-lucide="feather" class="w-20 h-20 text-[#d4af37]/40 mx-auto mb-2 animate-bounce"></i>
+          <span class="text-xs text-[#f4efe2] font-serif">Laboratorium Sastra Indonesia</span>
+        </div>
+        <div class="absolute inset-0 bg-gradient-to-t from-[#020f07] via-transparent to-transparent"></div>
+        <div class="absolute bottom-6 left-6 right-6 text-left z-10">
+          <p class="text-[#d4af37] font-serif italic text-xs mb-1">“Sastra adalah seni menemukan keindahan dalam kesunyian.”</p>
+          <p class="text-[9px] text-emerald-400 uppercase tracking-widest">— SMAN 1 Sukasada</p>
+        </div>
+      </div>
+
+      <!-- Right Panel: App Brand, Loading Progress, and Start Button -->
+      <div class="col-span-7 p-8 flex flex-col justify-between bg-[#061c10]">
+        <div>
+          <div class="flex items-center gap-2 mb-3">
+            <span class="bg-[#d4af37] text-[#020f07] px-2 py-1 rounded font-bold text-xs">Fase F</span>
+            <span class="text-xs text-emerald-300/80 tracking-wide font-medium">E-Learning Sastra Digital</span>
+          </div>
+          <h2 class="text-3xl font-serif font-bold text-[#f4efe2] tracking-wide leading-tight">
+            LABORATORIUM MAYA<br>
+            <span class="text-[#d4af37]">ANALISIS PUISI</span>
+          </h2>
+          <p class="text-xs text-stone-300 mt-2 leading-relaxed">
+            Selamat datang di media pembelajaran interaktif SMAN 1 Sukasada. Media ini dirancang khusus untuk menganalisis struktur fisik-batin serta melatih kepekaan aransemen musikalisasi puisi.
+          </p>
+        </div>
+
+        <!-- Interactive Loading State & Start Action -->
+        <div class="space-y-4">
+          <!-- Loading Indicator Container -->
+          <div id="splash-loading-container" class="space-y-2">
+            <div class="flex justify-between items-center text-xs text-stone-300">
+              <span id="splash-loading-text" class="italic text-[#d4af37]/80">Menyelaraskan rima & bait...</span>
+              <span id="splash-loading-percent" class="font-mono font-bold text-[#d4af37]">0%</span>
+            </div>
+            <div class="w-full bg-[#020f07] h-2 rounded-full overflow-hidden border border-emerald-950">
+              <div id="splash-loading-bar" class="bg-gradient-to-r from-emerald-500 to-[#d4af37] h-full w-0 transition-all duration-300"></div>
+            </div>
+          </div>
+
+          <!-- Mulai Button (Hidden initially, shown after 100% loaded) -->
+          <div id="splash-action-container" class="hidden transition-all duration-500">
+            <button onclick="startApp()" class="w-full bg-[#d4af37] hover:bg-[#c5a059] text-[#020f07] font-bold py-3.5 px-6 rounded-xl text-sm transition-all duration-300 flex items-center justify-center gap-2 shadow-lg shadow-[#d4af37]/10 hover:shadow-[#d4af37]/20 transform hover:-translate-y-0.5 active:translate-y-0">
+              <i data-lucide="play" class="w-4 h-4 fill-[#020f07]"></i> Mulai Eksplorasi Sastra
+            </button>
+            <p class="text-[9px] text-emerald-400/80 text-center mt-2 italic">
+              *Tombol di atas akan mengaktifkan synthesizer efek suara instrumen di peramban Anda.
+            </p>
+          </div>
+        </div>
+
+        <!-- Footer Info -->
+        <div class="flex justify-between items-center border-t border-emerald-900/40 pt-4 text-[10px] text-emerald-400">
+          <span>SMA Negeri 1 Sukasada, Buleleng, Bali</span>
+          <span>Versi 1.2 (Rilis 2026)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOUND CONTROL & BANNER TOP -->
+  <div class="flex justify-between items-center bg-[#061c10] border border-emerald-900/40 rounded-xl px-4 py-2 h-14 shadow-lg">
+    <div class="flex items-center gap-3">
+      <div class="bg-[#d4af37] text-[#020f07] p-1.5 rounded-lg flex items-center justify-center font-bold text-sm shadow-md">
+        Fase F
+      </div>
+      <div>
+        <h1 class="text-base font-bold tracking-wide text-[#f4efe2] flex items-center gap-2">
+          LAB MAYA PUISI <span class="text-xs font-normal text-[#d4af37] bg-[#d4af37]/10 px-2 py-0.5 rounded-full border border-[#d4af37]/20">SMAN 1 Sukasada</span>
+        </h1>
+        <p class="text-[10px] text-emerald-300/80">Eksplorasi Struktur & Aransemen Musikalisasi Puisi</p>
+      </div>
+    </div>
+
+    <!-- Tab Navigation Button Group (Green, Cream, Gold Accents) -->
+    <div class="flex bg-[#020f07] p-1 rounded-lg border border-emerald-900/30 gap-1">
+      <button onclick="switchTab('teori')" id="tab-teori" class="tab-btn px-3 py-1 text-xs font-medium rounded-md transition-all duration-200 flex items-center gap-1.5 bg-[#d4af37] text-[#020f07] shadow-md">
+        <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Teori
+      </button>
+      <button onclick="switchTab('prosedur')" id="tab-prosedur" class="tab-btn px-3 py-1 text-xs font-medium rounded-md transition-all duration-200 flex items-center gap-1.5 text-stone-300 hover:text-stone-100">
+        <i data-lucide="clipboard-list" class="w-3.5 h-3.5"></i> Prosedur
+      </button>
+      <button onclick="switchTab('simulasi')" id="tab-simulasi" class="tab-btn px-3 py-1 text-xs font-medium rounded-md transition-all duration-200 flex items-center gap-1.5 text-stone-300 hover:text-stone-100">
+        <i data-lucide="play-circle" class="w-3.5 h-3.5"></i> Simulasi Lab
+      </button>
+      <button onclick="switchTab('lkpd')" id="tab-lkpd" class="tab-btn px-3 py-1 text-xs font-medium rounded-md transition-all duration-200 flex items-center gap-1.5 text-stone-300 hover:text-stone-100">
+        <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> LKPD
+      </button>
+      <button onclick="switchTab('pengembang')" id="tab-pengembang" class="tab-btn px-3 py-1 text-xs font-medium rounded-md transition-all duration-200 flex items-center gap-1.5 text-stone-300 hover:text-stone-100">
+        <i data-lucide="user-cog" class="w-3.5 h-3.5"></i> Pengembang
+      </button>
+    </div>
+
+    <!-- Audio Synth Status & General Tools -->
+    <div class="flex items-center gap-2">
+      <button onclick="toggleMasterSound()" id="sound-toggle-btn" class="flex items-center gap-1.5 bg-emerald-950/60 hover:bg-emerald-900/40 text-emerald-300 px-3 py-1.5 rounded-lg text-xs border border-emerald-800/40 transition">
+        <i data-lucide="volume-2" id="sound-icon" class="w-4 h-4 text-emerald-400 animate-pulse"></i>
+        <span id="sound-status-text">Audio Aktif</span>
+      </button>
+      <button onclick="resetLab()" class="bg-red-950/40 hover:bg-red-900/50 text-red-400 border border-red-900/30 px-3 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5">
+        <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN CONTAINER (16:9 Aspect constraints dynamic layout) -->
+  <div class="flex-1 my-3 bg-[#061c10]/40 border border-emerald-900/30 rounded-2xl p-5 relative overflow-hidden flex flex-col justify-between h-[calc(100vh-140px)]">
+    
+    <!-- TAB 1: TEORI -->
+    <div id="content-teori" class="tab-content h-full flex flex-col justify-between">
+      <div class="grid grid-cols-12 gap-5 h-full">
+        <!-- Left explanation of Poetry -->
+        <div class="col-span-4 bg-[#061c10] p-4 rounded-xl border border-emerald-900/40 flex flex-col justify-between h-full">
+          <div>
+            <div class="flex items-center gap-2 mb-2 text-[#d4af37]">
+              <i data-lucide="bookmark-check" class="w-5 h-5"></i>
+              <h2 class="text-sm font-bold uppercase tracking-wider">Hakekat Puisi Fase F</h2>
+            </div>
+            <p class="text-xs text-stone-300 leading-relaxed mb-3">
+              Pada Fase F, pembelajaran sastra ditekankan pada kemampuan mengapresiasi, menganalisis struktur fisik-batin, serta mengkreasikan puisi secara estetis melalui kegiatan alih wahana (seperti <span class="text-[#d4af37] font-semibold">Musikalisasi Puisi</span>).
+            </p>
+            <div class="bg-[#020f07] p-3 rounded-lg border border-emerald-950 mb-2">
+              <span class="text-[10px] uppercase tracking-wider text-[#d4af37] font-bold block mb-1">Capaian Pembelajaran (CP)</span>
+              <p class="text-[11px] text-stone-400 italic">"Peserta didik mampu menganalisis unsur pembangun puisi secara kritis serta mengekspresikannya melalui pembacaan atau musikalisasi bernilai estetika tinggi."</p>
+            </div>
+          </div>
+          <!-- Quick Interactive Tip -->
+          <div class="bg-emerald-950/40 border border-emerald-900/40 p-3 rounded-lg text-emerald-300 text-[11px] flex gap-2">
+            <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5"></i>
+            <span>Pahami perbedaan struktur luar (fisik) dan dalam (batin) sebelum melakukan simulasi pembedahan bait di tab simulasi!</span>
+          </div>
+        </div>
+
+        <!-- Right: The Two Pillars of Poetry Anatomy -->
+        <div class="col-span-8 grid grid-cols-2 gap-4 h-full">
+          <!-- Struktur Fisik Card -->
+          <div class="bg-[#061c10]/60 p-4 rounded-xl border border-emerald-900/30 flex flex-col h-full overflow-hidden">
+            <div class="flex items-center gap-2 border-b border-emerald-900/30 pb-2 mb-3">
+              <span class="p-1 bg-[#d4af37]/10 rounded text-[#d4af37]"><i data-lucide="layout" class="w-4 h-4"></i></span>
+              <h3 class="text-xs font-bold uppercase text-[#d4af37] tracking-wider">1. Struktur Fisik (Anatomi Luar)</h3>
+            </div>
+            <div class="space-y-3 overflow-y-auto pr-1 no-scrollbar flex-1 text-xs">
+              <div class="bg-[#020f07] p-2.5 rounded-lg border border-emerald-950">
+                <span class="font-semibold text-stone-200 block text-xs">Diksi (Pilihan Kata)</span>
+                <p class="text-stone-400 text-[11px]">Pemilihan kata secara cermat untuk memunculkan imajinasi dan estetika rima yang diinginkan penyair.</p>
+              </div>
+              <div class="bg-[#020f07] p-2.5 rounded-lg border border-emerald-950">
+                <span class="font-semibold text-stone-200 block text-xs">Imaji (Pencitraan)</span>
+                <p class="text-stone-400 text-[11px]">Kata atau susunan kata yang merangsang indra manusia (imaji penglihatan, pendengaran, taktil/peraba).</p>
+              </div>
+              <div class="bg-[#020f07] p-2.5 rounded-lg border border-emerald-950">
+                <span class="font-semibold text-stone-200 block text-xs">Majas & Kata Konkret</span>
+                <p class="text-stone-400 text-[11px]">Bahasa figuratif (personifikasi, metafora, dll) dipadukan kata konkret guna mengarahkan tafsir pembaca.</p>
+              </div>
+              <div class="bg-[#020f07] p-2.5 rounded-lg border border-emerald-950">
+                <span class="font-semibold text-stone-200 block text-xs">Rima & Ritme</span>
+                <p class="text-stone-400 text-[11px]">Pengulangan bunyi (awal, tengah, akhir) menciptakan irama merdu saat dideklamasikan.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Struktur Batin Card -->
+          <div class="bg-[#061c10]/60 p-4 rounded-xl border border-emerald-900/30 flex flex-col h-full overflow-hidden">
+            <div class="flex items-center gap-2 border-b border-emerald-900/30 pb-2 mb-3">
+              <span class="p-1 bg-[#f4efe2]/10 rounded text-[#f4efe2]"><i data-lucide="heart" class="w-4 h-4"></i></span>
+              <h3 class="text-xs font-bold uppercase text-[#f4efe2] tracking-wider">2. Struktur Batin (Makna Mendalam)</h3>
+            </div>
+            <div class="space-y-3 overflow-y-auto pr-1 no-scrollbar flex-1 text-xs">
+              <div class="bg-[#020f07] p-2.5 rounded-lg border border-emerald-950">
+                <span class="font-semibold text-stone-200 block text-xs">Tema (Sense)</span>
+                <p class="text-stone-400 text-[11px]">Gagasan pokok atau landasan filosofis penyair dalam melahirkan karya puisi.</p>
+              </div>
+              <div class="bg-[#020f07] p-2.5 rounded-lg border border-emerald-950">
+                <span class="font-semibold text-stone-200 block text-xs">Rasa (Feeling)</span>
+                <p class="text-stone-400 text-[11px]">Sikap batin penyair terhadap pokok persoalan (misalnya duka, berontak, empati, kagum).</p>
+              </div>
+              <div class="bg-[#020f07] p-2.5 rounded-lg border border-emerald-950">
+                <span class="font-semibold text-stone-200 block text-xs">Nada & Suasana (Tone)</span>
+                <p class="text-stone-400 text-[11px]">Sikap penyair terhadap pembaca (menggurui, bercerita, menyindir) serta atmosfer psikologis pembaca.</p>
+              </div>
+              <div class="bg-[#020f07] p-2.5 rounded-lg border border-emerald-950">
+                <span class="font-semibold text-stone-200 block text-xs">Amanat (Intention)</span>
+                <p class="text-stone-400 text-[11px]">Pesan moral, nilai kehidupan, atau imbauan tersembunyi yang ingin disampaikan penyair.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: PROSEDUR -->
+    <div id="content-prosedur" class="tab-content hidden h-full flex flex-col justify-between">
+      <div class="bg-[#061c10]/60 p-5 rounded-xl border border-emerald-900/30 h-full flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-2 mb-4 text-[#d4af37] border-b border-emerald-900/30 pb-2">
+            <i data-lucide="list-ordered" class="w-5 h-5"></i>
+            <h2 class="text-sm font-bold uppercase tracking-wider">Langkah Kerja Eksplorasi Lab Maya</h2>
+          </div>
+          
+          <div class="grid grid-cols-4 gap-4 text-xs mt-2">
+            <div class="bg-[#020f07] p-4 rounded-xl border border-emerald-950 relative">
+              <span class="absolute -top-3 -left-2 bg-[#d4af37] text-[#020f07] font-bold w-6 h-6 rounded-full flex items-center justify-center text-xs shadow-md">1</span>
+              <h3 class="font-bold text-[#d4af37] mb-2 mt-1">Pilih Karya Puisi</h3>
+              <p class="text-stone-300 text-[11px] leading-relaxed">Buka tab <strong class="text-emerald-300 font-semibold">Simulasi Lab</strong>. Pilih salah satu mahakarya sastra Indonesia dari sastrawan ternama yang telah disediakan di panel kiri.</p>
+            </div>
+
+            <div class="bg-[#020f07] p-4 rounded-xl border border-emerald-950 relative">
+              <span class="absolute -top-3 -left-2 bg-[#d4af37] text-[#020f07] font-bold w-6 h-6 rounded-full flex items-center justify-center text-xs shadow-md">2</span>
+              <h3 class="font-bold text-[#d4af37] mb-2 mt-1">Bedah Struktur Fisik</h3>
+              <p class="text-stone-300 text-[11px] leading-relaxed">Gunakan mode <strong class="text-emerald-300 font-semibold">Bedah Bait</strong>. Klik baris puisi dan tentukan jenis majas, rima, atau citraan yang terkandung untuk menguji hipotesismu.</p>
+            </div>
+
+            <div class="bg-[#020f07] p-4 rounded-xl border border-emerald-950 relative">
+              <span class="absolute -top-3 -left-2 bg-[#d4af37] text-[#020f07] font-bold w-6 h-6 rounded-full flex items-center justify-center text-xs shadow-md">3</span>
+              <h3 class="font-bold text-[#d4af37] mb-2 mt-1">Rancang Soundscape</h3>
+              <p class="text-stone-300 text-[11px] leading-relaxed">Pindah ke sub-panel <strong class="text-emerald-300 font-semibold">Aransemen Musik</strong>. Tentukan tempo & instrumen latar synth untuk menghidupkan jiwa suasana intrinsik puisi.</p>
+            </div>
+
+            <div class="bg-[#020f07] p-4 rounded-xl border border-emerald-950 relative">
+              <span class="absolute -top-3 -left-2 bg-[#d4af37] text-[#020f07] font-bold w-6 h-6 rounded-full flex items-center justify-center text-xs shadow-md">4</span>
+              <h3 class="font-bold text-[#d4af37] mb-2 mt-1">Isi Lembar Kerja (LKPD)</h3>
+              <p class="text-stone-300 text-[11px] leading-relaxed">Dokumentasikan temuan analisismu pada tab <strong class="text-emerald-300 font-semibold">LKPD</strong>, uji pemahamanmu, lalu simpan hasil analisis batinnya.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-[#020f07] p-4 rounded-xl border border-emerald-950 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="flex h-3 w-3 relative">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+            </span>
+            <span class="text-xs text-stone-300">Siap untuk mencoba eksperimen bunyi & bedah teks sastra?</span>
+          </div>
+          <button onclick="switchTab('simulasi')" class="bg-[#d4af37] hover:bg-[#c5a059] text-[#020f07] px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 shadow-md">
+            Mulai Simulasi Sekarang <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: SIMULASI (THE MAIN INTERACTIVE WORKSPACE) -->
+    <div id="content-simulasi" class="tab-content hidden h-full flex flex-col justify-between">
+      <div class="grid grid-cols-12 gap-4 h-full">
+        
+        <!-- Left Column: Poem Selector & Interactive Text Box -->
+        <div class="col-span-5 bg-[#061c10] p-4 rounded-xl border border-emerald-900/30 flex flex-col h-full justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs uppercase tracking-wider text-[#d4af37] font-bold flex items-center gap-1">
+                <i data-lucide="feather" class="w-3.5 h-3.5"></i> Pilih Objek Teks Puisi
+              </span>
+              <span class="text-[10px] text-emerald-300" id="selected-poet-author">Sapardi Djoko Damono</span>
+            </div>
+            
+            <!-- Custom Selectable Poem Chips -->
+            <div class="grid grid-cols-3 gap-1.5 mb-3">
+              <button onclick="selectPoem('hujan')" id="btn-poem-hujan" class="poem-chip-btn text-[10px] py-1.5 px-2 bg-[#d4af37] text-[#020f07] font-bold rounded-lg border border-[#d4af37] transition text-center truncate shadow-sm">
+                Hujan Bulan Juni
+              </button>
+              <button onclick="selectPoem('aku')" id="btn-poem-aku" class="poem-chip-btn text-[10px] py-1.5 px-2 bg-[#020f07] text-stone-300 hover:bg-[#061c10] rounded-lg border border-emerald-950/60 transition text-center truncate">
+                Aku (Chairil)
+              </button>
+              <button onclick="selectPoem('sebatang')" id="btn-poem-sebatang" class="poem-chip-btn text-[10px] py-1.5 px-2 bg-[#020f07] text-stone-300 hover:bg-[#061c10] rounded-lg border border-emerald-950/60 transition text-center truncate">
+                Sajak Sebatang Lisong
+              </button>
+            </div>
+
+            <!-- Poem Viewer with Highlight/Dissect capability -->
+            <div class="bg-[#020f07] p-4 rounded-lg border border-emerald-950 h-[220px] flex flex-col justify-between shadow-inner">
+              <div class="text-center mb-1">
+                <h3 class="font-serif font-bold text-sm text-[#f4efe2]" id="poem-title">"Hujan Bulan Juni"</h3>
+                <p class="text-[10px] text-[#d4af37]" id="poem-year">Karya Sapardi Djoko Damono, 1989</p>
+              </div>
+              
+              <!-- Interactive lines -->
+              <div class="space-y-1.5 overflow-y-auto pr-1 no-scrollbar text-center text-xs flex-1 flex flex-col justify-center py-2 italic font-serif" id="poem-lines-container">
+                <!-- Lines injected by JS -->
+              </div>
+
+              <div class="text-center pt-2 border-t border-emerald-950/30 text-[10px] text-stone-500">
+                Klik salah satu bait/baris di atas untuk membedah struktur fisiknya!
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom: Live Visualizer matching soundscape -->
+          <div class="bg-[#020f07] p-3 rounded-lg border border-emerald-950">
+            <div class="flex justify-between items-center mb-1.5">
+              <span class="text-[10px] text-emerald-300/80 uppercase font-semibold flex items-center gap-1">
+                <span class="flex h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Spektrogram Gelombang Suasana
+              </span>
+              <span id="visualizer-label" class="text-[9px] bg-emerald-950/80 text-emerald-300 border border-emerald-900/40 px-1.5 py-0.5 rounded uppercase font-bold">Tenang / Syahdu</span>
+            </div>
+            <!-- Mock Audio Visualizer Bars -->
+            <div class="h-8 flex items-end justify-between gap-1 px-2" id="visualizer-container">
+              <!-- Animated Bars injected here -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Dual Workspaces (Bedah Struktur & Aransemen Musik) -->
+        <div class="col-span-7 flex flex-col h-full justify-between">
+          
+          <!-- Tab Inside Tab (Simulation Mode Selector) -->
+          <div class="flex bg-[#061c10] p-1 rounded-xl border border-emerald-900/30 gap-2 mb-2">
+            <button onclick="switchSimMode('bedah')" id="btn-sim-bedah" class="sim-mode-btn flex-1 py-1.5 text-xs font-bold rounded-lg transition text-[#020f07] bg-[#d4af37] flex items-center justify-center gap-2">
+              <i data-lucide="scissors" class="w-4 h-4"></i> 1. Bedah Struktur Fisik & Batin
+            </button>
+            <button onclick="switchSimMode('musik')" id="btn-sim-musik" class="sim-mode-btn flex-1 py-1.5 text-xs font-bold rounded-lg transition text-stone-300 hover:text-stone-100 flex items-center justify-center gap-2">
+              <i data-lucide="music" class="w-4 h-4"></i> 2. Aransemen & Musikalisasi
+            </button>
+          </div>
+
+          <!-- WORKSPACE A: BEDAH STRUKTUR -->
+          <div id="sim-workspace-bedah" class="sim-panel flex-1 bg-[#061c10]/40 p-4 rounded-xl border border-emerald-900/30 flex flex-col justify-between mb-2">
+            <div>
+              <div class="bg-[#020f07] p-2 rounded-lg border border-emerald-950 mb-3 flex items-center justify-between">
+                <span class="text-xs text-stone-400">Baris Terpilih:</span>
+                <span id="selected-line-text" class="text-xs font-serif italic text-[#d4af37] font-semibold">"Pilihlah salah satu baris puisi di sebelah kiri..."</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <!-- Left Option Box -->
+                <div class="space-y-2">
+                  <label class="text-[11px] uppercase tracking-wider text-stone-400 font-bold block">Pilih Majas / Gaya Bahasa:</label>
+                  <div class="grid grid-cols-1 gap-1.5" id="majas-options-container">
+                    <!-- Dynamic choices -->
+                  </div>
+                </div>
+
+                <!-- Right Option Box -->
+                <div class="space-y-2">
+                  <label class="text-[11px] uppercase tracking-wider text-stone-400 font-bold block">Pilih Citraan / Imaji Indrawi:</label>
+                  <div class="grid grid-cols-1 gap-1.5" id="imaji-options-container">
+                    <!-- Dynamic choices -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Validation and Scoring Panel -->
+            <div class="mt-2 bg-[#020f07] p-3 rounded-lg border border-emerald-950 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="text-xs text-stone-400">Skor Bedah:</span>
+                <span id="bedah-score" class="text-lg font-bold text-[#d4af37]">0 / 0</span>
+              </div>
+              <div id="validation-feedback" class="text-xs font-medium text-stone-400 flex items-center gap-1.5">
+                Silakan pilih baris puisi dan tentukan strukturnya.
+              </div>
+              <button onclick="validateBedah()" id="btn-submit-bedah" class="bg-[#d4af37] hover:bg-[#c5a059] text-[#020f07] px-4 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-md" disabled>
+                Cek Jawaban
+              </button>
+            </div>
+          </div>
+
+          <!-- WORKSPACE B: ARANSEMEN MUSIK (SOUND SYNTH ENGINE CONTROLLER) -->
+          <div id="sim-workspace-musik" class="sim-panel hidden flex-1 bg-[#061c10]/40 p-4 rounded-xl border border-emerald-900/30 flex flex-col justify-between mb-2">
+            <div class="grid grid-cols-12 gap-4">
+              <!-- Atmosphere Settings -->
+              <div class="col-span-6 space-y-3">
+                <div>
+                  <label class="text-[11px] uppercase tracking-wider text-stone-400 font-bold block mb-1">Pilih Mood & Soundscape Latar:</label>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button onclick="setSynthMood('sunyi')" id="mood-sunyi" class="mood-btn py-2 px-3 bg-[#020f07] text-stone-300 border border-emerald-950 rounded-lg text-xs font-medium text-left flex items-center justify-between transition hover:border-[#d4af37]/30">
+                      <span>Sunyi / Sayu</span>
+                      <i data-lucide="cloud-rain" class="w-3.5 h-3.5 text-blue-400"></i>
+                    </button>
+                    <button onclick="setSynthMood('gelora')" id="mood-gelora" class="mood-btn py-2 px-3 bg-[#020f07] text-stone-300 border border-emerald-950 rounded-lg text-xs font-medium text-left flex items-center justify-between transition hover:border-[#d4af37]/30">
+                      <span>Bergelora / Heroik</span>
+                      <i data-lucide="flame" class="w-3.5 h-3.5 text-red-500"></i>
+                    </button>
+                    <button onclick="setSynthMood('tenang')" id="mood-tenang" class="mood-btn py-2 px-3 bg-[#020f07] text-stone-300 border border-emerald-950 rounded-lg text-xs font-medium text-left flex items-center justify-between transition hover:border-[#d4af37]/30">
+                      <span>Teduh / Damai</span>
+                      <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    </button>
+                    <button onclick="setSynthMood('misteri')" id="mood-misteri" class="mood-btn py-2 px-3 bg-[#020f07] text-stone-300 border border-emerald-950 rounded-lg text-xs font-medium text-left flex items-center justify-between transition hover:border-[#d4af37]/30">
+                      <span>Misterius / Suram</span>
+                      <i data-lucide="eye" class="w-3.5 h-3.5 text-purple-400"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between mb-1">
+                    <label class="text-[11px] uppercase tracking-wider text-stone-400 font-bold block">Tempo (Kecepatan Ketukan):</label>
+                    <span id="lbl-tempo" class="text-xs text-[#d4af37] font-mono">60 BPM</span>
+                  </div>
+                  <input type="range" id="slider-tempo" min="40" max="140" value="60" oninput="changeTempo(this.value)" class="w-full accent-[#d4af37] bg-[#020f07] rounded-lg appearance-none h-2 cursor-pointer border border-emerald-950">
+                </div>
+              </div>
+
+              <!-- Acoustic Instruments & Sound FX Synth Mixer -->
+              <div class="col-span-6 bg-[#020f07] p-3 rounded-lg border border-emerald-950 flex flex-col justify-between">
+                <div>
+                  <span class="text-[10px] uppercase tracking-wider text-[#d4af37] font-bold block mb-2">Simulasi Mixer SMAN 1 SKD</span>
+                  <div class="space-y-2.5">
+                    <!-- Instrumen 1: Melodi -->
+                    <div class="flex items-center justify-between gap-3">
+                      <span class="text-xs text-stone-300 flex items-center gap-1.5 shrink-0 w-24">
+                        <i data-lucide="activity" class="w-3.5 h-3.5 text-emerald-400"></i> Kecapi/Suling
+                      </span>
+                      <input type="range" id="vol-melodi" min="0" max="100" value="70" class="flex-1 accent-emerald-400 bg-[#061c10] h-1 rounded-full appearance-none">
+                    </div>
+                    <!-- Instrumen 2: Pad/Chords -->
+                    <div class="flex items-center justify-between gap-3">
+                      <span class="text-xs text-stone-300 flex items-center gap-1.5 shrink-0 w-24">
+                        <i data-lucide="waves" class="w-3.5 h-3.5 text-[#d4af37]"></i> Pad Sintetis
+                      </span>
+                      <input type="range" id="vol-pad" min="0" max="100" value="50" class="flex-1 accent-[#d4af37] bg-[#061c10] h-1 rounded-full appearance-none">
+                    </div>
+                    <!-- Instrumen 3: Ambience Suasana -->
+                    <div class="flex items-center justify-between gap-3">
+                      <span class="text-xs text-stone-300 flex items-center gap-1.5 shrink-0 w-24">
+                        <i data-lucide="cloud-lightning" class="w-3.5 h-3.5 text-stone-300"></i> Efek Alam/Hujan
+                      </span>
+                      <input type="range" id="vol-ambience" min="0" max="100" value="80" class="flex-1 accent-stone-300 bg-[#061c10] h-1 rounded-full appearance-none">
+                    </div>
+                  </div>
+                </div>
+
+                <div class="text-[10px] text-stone-500 italic mt-2">
+                  *Gunakan headphone untuk mendengar efek spasial harmonisasi nada instrumen.
+                </div>
+              </div>
+            </div>
+
+            <!-- Controller Play/Stop -->
+            <div class="mt-2 bg-[#020f07] p-2.5 rounded-lg border border-emerald-950 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <button onclick="toggleMusicPlayback()" id="btn-play-music" class="bg-emerald-600 hover:bg-emerald-500 text-[#f4efe2] font-bold px-4 py-2 rounded-lg text-xs flex items-center gap-1.5 shadow-md transition">
+                  <i data-lucide="play" id="play-icon" class="w-4 h-4 text-emerald-100"></i> <span id="play-btn-text">Mulai Aransemen</span>
+                </button>
+                <div class="text-xs text-stone-400">
+                  Status Synth: <span id="synth-state-label" class="text-red-400 font-bold">Berhenti</span>
+                </div>
+              </div>
+              <p class="text-[10px] text-stone-400 italic max-w-sm text-right">
+                Suara disintesis langsung menggunakan Web Audio API sekolah untuk mensimulasikan alat musik tradisional & modern.
+              </p>
+            </div>
+          </div>
+
+          <!-- Bottom: Student Worksheet Summary -->
+          <div class="bg-[#061c10]/80 p-3 rounded-xl border border-emerald-900/30">
+            <span class="text-[10px] uppercase tracking-wider text-[#d4af37] font-bold block mb-1">Formulir Log Analisis Singkat</span>
+            <div class="grid grid-cols-12 gap-3">
+              <div class="col-span-8">
+                <input type="text" id="sim-input-amanat" placeholder="Tuliskan tafsir makna batin / amanat dari puisi yang kamu pilih..." class="w-full bg-[#020f07] border border-emerald-950 rounded-lg px-3 py-1.5 text-xs text-stone-100 focus:outline-none focus:border-[#d4af37]">
+              </div>
+              <button onclick="saveSimDataToLKPD()" class="col-span-4 bg-[#061c10] hover:bg-[#0a2f1a] border border-emerald-900/40 text-stone-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5">
+                <i data-lucide="save" class="w-4 h-4 text-[#d4af37]"></i> Simpan ke LKPD
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: LKPD (STUDENT WORKSHEET) -->
+    <div id="content-lkpd" class="tab-content hidden h-full flex flex-col justify-between">
+      <div class="bg-[#061c10]/60 p-4 rounded-xl border border-emerald-900/30 h-full flex flex-col justify-between">
+        
+        <!-- Header LKPD -->
+        <div class="flex justify-between items-start border-b border-emerald-900/30 pb-2 mb-3">
+          <div>
+            <h2 class="text-sm font-bold uppercase tracking-wider text-[#d4af37]">Lembar Kerja Peserta Didik (LKPD)</h2>
+            <p class="text-[11px] text-stone-400">Hasil eksplorasi analisis struktur fisik & batin puisi</p>
+          </div>
+          <!-- Real-time Status -->
+          <div class="flex items-center gap-1.5 text-[11px] text-emerald-400">
+            <span class="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>Tersambung Sistem Evaluasi</span>
+          </div>
+        </div>
+
+        <!-- LKPD Report Grid -->
+        <div class="grid grid-cols-12 gap-4 flex-1 overflow-hidden mb-3">
+          <!-- Left Panel: Student Identity Input & Real-time results -->
+          <div class="col-span-6 flex flex-col gap-3 h-full overflow-hidden">
+            
+            <!-- 1. Isian Data Peserta Didik (Formulir Data Baru) -->
+            <div class="bg-[#020f07] p-3 rounded-lg border border-emerald-950">
+              <span class="text-[10px] uppercase tracking-wider text-[#d4af37] font-bold block mb-2 flex items-center gap-1.5">
+                <i data-lucide="user" class="w-3.5 h-3.5"></i> 1. Identitas Peserta Didik
+              </span>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="text-[9px] text-stone-400 block mb-0.5">Nama Lengkap</label>
+                  <input type="text" id="lkpd-nama" placeholder="Nama Lengkap Siswa" class="bg-[#061c10] border border-emerald-950 rounded px-2.5 py-1 text-xs text-stone-100 w-full focus:outline-none focus:border-[#d4af37]">
+                </div>
+                <div>
+                  <label class="text-[9px] text-stone-400 block mb-0.5">Kelas</label>
+                  <input type="text" id="lkpd-kelas" placeholder="Contoh: XI F1" class="bg-[#061c10] border border-emerald-950 rounded px-2.5 py-1 text-xs text-stone-100 w-full focus:outline-none focus:border-[#d4af37]">
+                </div>
+                <div>
+                  <label class="text-[9px] text-stone-400 block mb-0.5">Nomor Absen</label>
+                  <input type="text" id="lkpd-absen" placeholder="Contoh: 18" class="bg-[#061c10] border border-emerald-950 rounded px-2.5 py-1 text-xs text-stone-100 w-full focus:outline-none focus:border-[#d4af37]">
+                </div>
+                <div>
+                  <label class="text-[9px] text-stone-400 block mb-0.5">NISN / NIS</label>
+                  <input type="text" id="lkpd-nisn" placeholder="Nomor Induk Siswa" class="bg-[#061c10] border border-emerald-950 rounded px-2.5 py-1 text-xs text-stone-100 w-full focus:outline-none focus:border-[#d4af37]">
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Riwayat Evaluasi Analisis -->
+            <div class="bg-[#020f07] p-3 rounded-lg border border-emerald-950 flex-1 flex flex-col justify-between overflow-hidden">
+              <div>
+                <span class="text-[10px] uppercase tracking-wider text-[#d4af37] font-bold block mb-2 flex items-center gap-1.5">
+                  <i data-lucide="activity" class="w-3.5 h-3.5"></i> 2. Hasil Eksperimen Lab Maya
+                </span>
+                
+                <div class="space-y-1.5 text-xs">
+                  <div class="flex justify-between border-b border-emerald-950/20 pb-1">
+                    <span class="text-stone-400">Puisi Terakhir Dibedah:</span>
+                    <span id="lkpd-puisi-selected" class="font-serif italic text-stone-200">Belum ada</span>
+                  </div>
+                  <div class="flex justify-between border-b border-emerald-950/20 pb-1">
+                    <span class="text-stone-400">Skor Evaluasi Ketepatan:</span>
+                    <span id="lkpd-bedah-score" class="font-semibold text-[#d4af37]">0 / 0</span>
+                  </div>
+                  <div class="flex flex-col gap-0.5 mt-1">
+                    <span class="text-stone-400">Tafsir Amanat Puisi:</span>
+                    <div id="lkpd-amanat-text" class="bg-[#061c10] p-2 rounded border border-emerald-950 text-[11px] text-stone-400 italic min-h-[44px] max-h-[50px] overflow-y-auto no-scrollbar">
+                      "Gunakan panel simulasi untuk menyimpan amanat ini."
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Certificate badge stamp -->
+              <div class="bg-emerald-950/40 border border-emerald-900/30 p-1.5 rounded-lg flex items-center gap-2 mt-1">
+                <span class="p-1 bg-[#d4af37]/10 text-[#d4af37] rounded-full shrink-0">
+                  <i data-lucide="award" class="w-4 h-4"></i>
+                </span>
+                <div class="leading-none">
+                  <span class="text-[9px] font-bold text-[#d4af37] block">Validasi Lab Virtual</span>
+                  <p class="text-[8px] text-emerald-400/80 mt-0.5">Tercatat secara instan pada sistem laboratorium SMAN 1 Sukasada.</p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Right Panel: Interactive Essay Questions to trigger critical thinking -->
+          <div class="col-span-6 bg-[#020f07] p-3 rounded-lg border border-emerald-950 flex flex-col justify-between h-full">
+            <span class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold block mb-2 flex items-center gap-1.5">
+              <i data-lucide="help-circle" class="w-3.5 h-3.5 text-[#d4af37]"></i> 3. Refleksi Teoretis & Musikalisasi
+            </span>
+            
+            <div class="space-y-3 overflow-y-auto no-scrollbar flex-1 pr-1 text-xs">
+              <div class="space-y-1">
+                <label class="text-[11px] text-stone-300 font-medium">Q1. Bagaimana hubungan antara pemilihan aransemen instrumen/suasana musik (seperti Sunyi/Gelora) dengan penyampaian rasa (feeling) dalam puisi?</label>
+                <textarea id="lkpd-q1" rows="2" placeholder="Tuliskan analisis korelasi bunyimu..." class="w-full bg-[#061c10] border border-emerald-950 rounded p-1.5 text-[11px] text-stone-100 focus:outline-none focus:border-[#d4af37]"></textarea>
+              </div>
+              <div class="space-y-1">
+                <label class="text-[11px] text-stone-300 font-medium">Q2. Mengapa tipografi dan diksi termasuk ke dalam struktur fisik sementara amanat masuk ke dalam struktur batin?</label>
+                <textarea id="lkpd-q2" rows="2" placeholder="Tuliskan perbedaan esensinya..." class="w-full bg-[#061c10] border border-emerald-950 rounded p-1.5 text-[11px] text-stone-100 focus:outline-none focus:border-[#d4af37]"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Export/Print Action Buttons (Ditambahkan Tombol Unduh Berkas) -->
+        <div class="bg-[#020f07] p-2 rounded-lg border border-emerald-950 flex justify-between items-center h-12">
+          <p class="text-[10px] text-stone-500 italic">
+            Lengkapi data diri dan refleksi, lalu pilih metode unduh berkas atau cetak laporan langsung.
+          </p>
+          <div class="flex gap-2">
+            <!-- Unduh Berkas .txt -->
+            <button onclick="downloadLKPD()" class="bg-[#d4af37] hover:bg-[#c5a059] text-[#020f07] font-bold px-4 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5 shadow-md">
+              <i data-lucide="download" class="w-4 h-4"></i> Unduh Berkas (.txt)
+            </button>
+            <!-- Cetak Berkas -->
+            <button onclick="printLKPD()" class="bg-[#061c10] hover:bg-[#0a2f1a] border border-emerald-900/40 text-stone-200 font-semibold px-4 py-1.5 rounded-lg text-xs transition flex items-center gap-1.5">
+              <i data-lucide="printer" class="w-4 h-4"></i> Cetak Laporan
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- TAB 5: PENGEMBANG -->
+    <div id="content-pengembang" class="tab-content hidden h-full flex flex-col justify-between">
+      <div class="bg-[#061c10]/60 p-5 rounded-xl border border-emerald-900/30 h-full flex flex-col justify-between">
+        <div class="grid grid-cols-12 gap-5 h-full items-center">
+          <!-- Developer Identity Frame (Optimized with Monogram Fallback to prevent stranger's photo) -->
+          <div class="col-span-4 bg-[#020f07] p-5 rounded-xl border border-emerald-950 text-center flex flex-col items-center justify-center h-full relative overflow-hidden group">
+            
+            <!-- Glow background decorative effects -->
+            <div class="absolute -top-12 -left-12 w-32 h-32 bg-[#d4af37]/10 rounded-full blur-2xl group-hover:bg-[#d4af37]/20 transition-all duration-500"></div>
+            <div class="absolute -bottom-12 -right-12 w-32 h-32 bg-emerald-500/10 rounded-full blur-2xl group-hover:bg-emerald-500/20 transition-all duration-500"></div>
+
+            <!-- Stylized Framed Avatar presenting the Photo cleanly (Using user uploaded portrait) -->
+            <div class="relative w-36 h-36 mb-3">
+              <!-- Animated Decorative Gold Borders -->
+              <div class="absolute inset-0 rounded-full border-2 border-dashed border-[#d4af37]/40 animate-[spin_20s_linear_infinite]"></div>
+              <div class="absolute inset-1.5 rounded-full border border-emerald-500/30 animate-[spin_10s_linear_infinite_reverse]"></div>
+              
+              <!-- Image Container with Safe Overlay and Clean Text-Based Fallback -->
+              <div class="absolute inset-3 rounded-full overflow-hidden bg-emerald-950 border-2 border-[#d4af37] shadow-xl flex items-center justify-center">
+                <img 
+                  id="dev-profile-img"
+                  src="profil.jpg" 
+                  alt="Foto Profil A.A.Ayu Rahatri Ningrat" 
+                  class="w-full h-full object-cover object-center scale-100 group-hover:scale-105 transition duration-500"
+                  onerror="handleImageError()"
+                />
+                
+                <!-- Custom Monogram Fallback (Shows Ibu's actual initials "AR" if local browser sandbox blocks profil.jpg) -->
+                <div id="dev-profile-fallback" class="hidden w-full h-full bg-gradient-to-br from-[#061c10] to-[#020f07] flex flex-col items-center justify-center text-[#f4efe2]">
+                  <span class="text-3xl font-serif font-bold tracking-widest text-[#d4af37] drop-shadow-md">AR</span>
+                  <span class="text-[9px] uppercase tracking-widest text-emerald-400 mt-1 font-semibold">SMAN 1 SKD</span>
+                </div>
+                
+                <!-- Subtle Gradient shading over the bottom to blend with layout -->
+                <div class="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-[#020f07]/90 to-transparent"></div>
+              </div>
+            </div>
+
+            <div class="z-10">
+              <h3 class="font-serif font-bold text-base text-[#d4af37] tracking-wide">A.A.Ayu Rahatri Ningrat</h3>
+              <p class="text-[10px] text-stone-300 font-medium">Pengembang Media & Guru Bahasa Indonesia</p>
+              <p class="text-[9px] text-emerald-400 mt-1 italic">SMA Negeri 1 Sukasada</p>
+            </div>
+
+            <div class="mt-4 px-3.5 py-1 bg-[#061c10] rounded-full text-[9px] text-[#d4af37] border border-[#d4af37]/20 font-semibold uppercase tracking-wider flex items-center gap-1">
+              <span class="w-1.5 h-1.5 bg-[#d4af37] rounded-full animate-pulse"></span>
+              E-Learning Sastra Digital
+            </div>
+          </div>
+
+          <!-- School / Application details -->
+          <div class="col-span-8 space-y-4 text-xs h-full flex flex-col justify-between py-2">
+            <div>
+              <h2 class="text-base font-serif font-bold text-[#d4af37] mb-1">Mengenai Lab Maya</h2>
+              <p class="text-stone-300 leading-relaxed text-[11px]">
+                Laboratorium Maya Analisis & Musikalisasi Puisi ini dikembangkan secara khusus sebagai media pembelajaran inovatif kurikulum merdeka Fase F di SMA Negeri 1 Sukasada. Media ini dirancang untuk melatih sensitivitas puitis, kemampuan olah teks, serta kepekaan musikal siswa secara mandiri tanpa memerlukan perangkat fisik tambahan.
+              </p>
+            </div>
+
+            <!-- Technical details & stack info -->
+            <div class="bg-[#020f07] p-3 rounded-xl border border-emerald-950">
+              <span class="text-[10px] uppercase tracking-wider text-[#d4af37] font-bold block mb-1.5">Teknologi Lab Maya:</span>
+              <div class="grid grid-cols-3 gap-2 text-[10px] text-stone-400">
+                <div class="flex items-center gap-1.5 bg-[#061c10] px-2 py-1.5 rounded border border-emerald-950">
+                  <i data-lucide="code" class="w-3.5 h-3.5 text-[#d4af37]"></i>
+                  <span>Tailwind & CSS3</span>
+                </div>
+                <div class="flex items-center gap-1.5 bg-[#061c10] px-2 py-1.5 rounded border border-emerald-950">
+                  <i data-lucide="speaker" class="w-3.5 h-3.5 text-emerald-400"></i>
+                  <span>Web Audio API Synth</span>
+                </div>
+                <div class="flex items-center gap-1.5 bg-[#061c10] px-2 py-1.5 rounded border border-emerald-950">
+                  <i data-lucide="monitor" class="w-3.5 h-3.5 text-[#f4efe2]"></i>
+                  <span>16:9 Screen Fit</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- School Slogan footer -->
+            <div class="border-t border-emerald-900/30 pt-3 text-[11px] text-stone-400 flex justify-between items-center">
+              <span>Tahun Pengembangan: 2026</span>
+              <span class="text-[#d4af37] font-semibold italic">"Suksma, Sukses, Kreatif, Berbudaya"</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FOOTER BANNER -->
+  <div class="bg-[#061c10] border border-emerald-900/40 rounded-xl px-4 py-2 h-10 flex justify-between items-center text-[10px] text-stone-400 shadow-md">
+    <div class="flex items-center gap-1.5">
+      <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-500 animate-pulse"></i>
+      <span>Laboratorium Bahasa Digital SMA Negeri 1 Sukasada | Kurikulum Merdeka</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="bg-[#020f07] px-2 py-0.5 rounded border border-emerald-950">Resolusi Sesuai: 16:9 Full Screen</span>
+      <span class="text-stone-500">© 2026 SMAN 1 SKD</span>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT: THE SIMULATION & SYNTH AUDIO LOGIC -->
+  <script>
+    // INITIAL DATA & STATE
+    let audioContext = null;
+    let synthInterval = null;
+    let isMasterSoundOn = true;
+    let isMusicPlaying = false;
+    let currentTempo = 60;
+    let currentMood = 'tenang'; // tenang, sunyi, gelora, misteri
+
+    // IMAGE ERROR HANDLER (Custom Fallback)
+    function handleImageError() {
+      const img = document.getElementById('dev-profile-img');
+      const fallback = document.getElementById('dev-profile-fallback');
+      if (img && fallback) {
+        img.style.display = 'none';
+        fallback.classList.remove('hidden');
+      }
+    }
+    
+    // Poems Data
+    const poemsData = {
+      hujan: {
+        title: '"Hujan Bulan Juni"',
+        author: 'Sapardi Djoko Damono',
+        year: 'Karya Sapardi Djoko Damono, 1989',
+        lines: [
+          { text: "Tak ada yang lebih tabah", majas: "personifikasi", imaji: "taktil" },
+          { text: "Dari hujan bulan Juni", majas: "personifikasi", imaji: "penglihatan" },
+          { text: "Dirahasiakannya rintik rindunya", majas: "metafora", imaji: "penglihatan" },
+          { text: "Kepada pohon yang berbunga itu", majas: "asosiasi", imaji: "penglihatan" }
+        ],
+        defaultMood: 'tenang'
+      },
+      aku: {
+        title: '"Aku"',
+        author: 'Chairil Anwar',
+        year: 'Karya Chairil Anwar, 1943',
+        lines: [
+          { text: "Kalau sampai waktuku", majas: "asosiasi", imaji: "pikiran" },
+          { text: "Ku mau tak seorang kan merayu", majas: "hiperbola", imaji: "pendengaran" },
+          { text: "Tidak juga kau", majas: "repetisi", imaji: "pendengaran" },
+          { text: "Aku ini binatang jalang", majas: "metafora", imaji: "penglihatan" },
+          { text: "Dari kumpulannya terbuang", majas: "metafora", imaji: "penglihatan" }
+        ],
+        defaultMood: 'gelora'
+      },
+      sebatang: {
+        title: '"Sajak Sebatang Lisong"',
+        author: 'W.S. Rendra',
+        year: 'Karya W.S. Rendra, 1977',
+        lines: [
+          { text: "Menghisap sebatang lisong", majas: "asosiasi", imaji: "taktil" },
+          { text: "Melihat Indonesia yang muram", majas: "personifikasi", imaji: "penglihatan" },
+          { text: "Mendengar jerit rakyat jelata", majas: "hiperbola", imaji: "pendengaran" },
+          { text: "Kita harus berani bertindak!", majas: "sinekdok", imaji: "taktil" }
+        ],
+        defaultMood: 'misteri'
+      }
+    };
+
+    let selectedPoemKey = 'hujan';
+    let selectedLineIndex = null;
+    let userMajasGuess = null;
+    let userImajiGuess = null;
+    let scoreCorrect = 0;
+    let scoreTotal = 0;
+
+    // Available choices for Dissection Quiz
+    const majasOptions = [
+      { id: 'personifikasi', label: 'Personifikasi (Sifat Kemanusiaan)' },
+      { id: 'metafora', label: 'Metafora (Perbandingan Langsung)' },
+      { id: 'hiperbola', label: 'Hiperbola (Melebih-lebihkan)' },
+      { id: 'asosiasi', label: 'Asosiasi (Sifat Kemiripan)' }
+    ];
+
+    const imajiOptions = [
+      { id: 'penglihatan', label: 'Imaji Penglihatan (Visual)' },
+      { id: 'pendengaran', label: 'Imaji Pendengaran (Auditif)' },
+      { id: 'taktil', label: 'Imaji Perabaan / Perasaan (Taktil)' },
+      { id: 'pikiran', label: 'Imaji Intelek (Kognitif)' }
+    ];
+
+    // WEB AUDIO API SOUND GENERATOR
+    function getAudioContext() {
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      return audioContext;
+    }
+
+    // Play synthesized interface click sounds
+    function playBeep(freq = 440, duration = 0.08, type = 'sine') {
+      if (!isMasterSoundOn) return;
+      try {
+        const ctx = getAudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(0.1, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + duration);
+        
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {
+        console.log("Audio Context Error: ", e);
+      }
+    }
+
+    // Custom success tune
+    function playSuccessSound() {
+      playBeep(523.25, 0.15, 'triangle'); // C5
+      setTimeout(() => playBeep(659.25, 0.15, 'triangle'), 100); // E5
+      setTimeout(() => playBeep(783.99, 0.25, 'triangle'), 200); // G5
+    }
+
+    // Custom failure sound
+    function playFailSound() {
+      playBeep(349.23, 0.2, 'sawtooth'); // F4
+      setTimeout(() => playBeep(293.66, 0.3, 'sawtooth'), 150); // D4
+    }
+
+    // Chime melodis lembut untuk pemberitahuan loading selesai
+    function playChime() {
+      if (!isMasterSoundOn) return;
+      try {
+        const ctx = getAudioContext();
+        const time = ctx.currentTime;
+        const freqs = [523.25, 659.25, 783.99, 1046.50]; // Akor C-Major Arpeggio tinggi
+        freqs.forEach((freq, index) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, time + (index * 0.1));
+          gain.gain.setValueAtTime(0.0, time + (index * 0.1));
+          gain.gain.linearRampToValueAtTime(0.08, time + (index * 0.1) + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + (index * 0.1) + 0.6);
+          osc.start(time + (index * 0.1));
+          osc.stop(time + (index * 0.1) + 0.7);
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    }
+
+    // Akor megah pembuka saat tombol "Mulai Eksplorasi" diklik
+    function playStartupChord() {
+      if (!isMasterSoundOn) return;
+      try {
+        const ctx = getAudioContext();
+        const time = ctx.currentTime;
+        // Akor harmoni megah: C3, G3, C4, E4, G4
+        const freqs = [130.81, 196.00, 261.63, 329.63, 392.00];
+        freqs.forEach((freq) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, time);
+          
+          gain.gain.setValueAtTime(0.0, time);
+          gain.gain.linearRampToValueAtTime(0.08, time + 0.1);
+          gain.gain.exponentialRampToValueAtTime(0.001, time + 1.8);
+          
+          osc.start();
+          osc.stop(time + 2.0);
+        });
+      } catch (e) {
+        console.log(e);
+      }
+    }
+
+    // SYNTH MUSIC SCHEDULER: Generates continuous poetic soundscape depending on selected mood
+    function startSynthMusic() {
+      if (!isMasterSoundOn) return;
+      const ctx = getAudioContext();
+      let step = 0;
+
+      // Simple synthesized arpeggiator/chord sequencer
+      synthInterval = setInterval(() => {
+        const time = ctx.currentTime;
+        
+        // Define scales based on Mood
+        let notes = [261.63, 329.63, 392.00, 523.25]; // Default major (C4, E4, G4, C5)
+        let instrumentType = 'sine';
+        
+        if (currentMood === 'sunyi') {
+          // Melancholic C-minor Pentatonic scale
+          notes = [261.63, 311.13, 349.23, 392.00, 466.16]; 
+          instrumentType = 'triangle';
+        } else if (currentMood === 'gelora') {
+          // Epic / Heavy minor-major scale, brassy sounds
+          notes = [220.00, 277.18, 329.63, 440.00, 554.37];
+          instrumentType = 'sawtooth';
+        } else if (currentMood === 'tenang') {
+          // Gentle major Pentatonic
+          notes = [293.66, 329.63, 440.00, 587.33, 659.25];
+          instrumentType = 'sine';
+        } else if (currentMood === 'misteri') {
+          // Diminished / Suspenseful dissonant scale
+          notes = [246.94, 293.66, 349.23, 415.30, 493.88];
+          instrumentType = 'triangle';
+        }
+
+        // Selected volumes from Mixers
+        const volMel = document.getElementById('vol-melodi').value / 100;
+        const volPad = document.getElementById('vol-pad').value / 100;
+
+        // Play chord pad root on step 0
+        if (step % 4 === 0) {
+          const oscPad = ctx.createOscillator();
+          const gainPad = ctx.createGain();
+          oscPad.connect(gainPad);
+          gainPad.connect(ctx.destination);
+          oscPad.type = 'sine';
+          oscPad.frequency.setValueAtTime(notes[0] / 2, time); // Low root
+          gainPad.gain.setValueAtTime(0.0, time);
+          gainPad.gain.linearRampToValueAtTime(0.12 * volPad, time + 0.5);
+          gainPad.gain.exponentialRampToValueAtTime(0.01, time + 2.0);
+          oscPad.start();
+          oscPad.stop(time + 2.1);
+        }
+
+        // Play melodic arpeggio
+        const noteToPlay = notes[Math.floor(Math.random() * notes.length)];
+        const oscMel = ctx.createOscillator();
+        const gainMel = ctx.createGain();
+        oscMel.connect(gainMel);
+        gainMel.connect(ctx.destination);
+        oscMel.type = instrumentType;
+        oscMel.frequency.setValueAtTime(noteToPlay, time);
+        
+        gainMel.gain.setValueAtTime(0.0, time);
+        gainMel.gain.linearRampToValueAtTime(0.1 * volMel, time + 0.05);
+        gainMel.gain.exponentialRampToValueAtTime(0.01, time + 0.6);
+        
+        oscMel.start();
+        oscMel.stop(time + 0.8);
+
+        // Ambience Wave Simulator (Nature sounds / Wind)
+        if (step % 2 === 0) {
+          const volAmb = document.getElementById('vol-ambience').value / 100;
+          const noiseOsc = ctx.createOscillator();
+          const noiseGain = ctx.createGain();
+          noiseOsc.connect(noiseGain);
+          noiseGain.connect(ctx.destination);
+          noiseOsc.type = 'sine';
+          // Modulating low frequency wave sound
+          noiseOsc.frequency.setValueAtTime(80 + Math.sin(time) * 10, time);
+          noiseGain.gain.setValueAtTime(0.0, time);
+          noiseGain.gain.linearRampToValueAtTime(0.08 * volAmb, time + 0.5);
+          noiseGain.gain.exponentialRampToValueAtTime(0.01, time + 1.2);
+          noiseOsc.start();
+          noiseOsc.stop(time + 1.3);
+        }
+
+        // Trigger dynamic CSS visualizer movement
+        animateVisualizerBars();
+
+        step++;
+      }, (60 / currentTempo) * 1000);
+    }
+
+    // TAB SYSTEM CONTROLLERS
+    function switchTab(tabId) {
+      playBeep(520, 0.05);
+      
+      // Hide all contents
+      document.querySelectorAll('.tab-content').forEach(element => {
+        element.classList.add('hidden');
+      });
+      // Show targeted tab
+      document.getElementById(`content-${tabId}`).classList.remove('hidden');
+
+      // Update button visual styles
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.className = "tab-btn px-3 py-1 text-xs font-medium rounded-md transition-all duration-200 flex items-center gap-1.5 text-stone-300 hover:text-stone-100";
+      });
+      
+      const activeBtn = document.getElementById(`tab-${tabId}`);
+      activeBtn.className = "tab-btn px-3 py-1 text-xs font-medium rounded-md transition-all duration-200 flex items-center gap-1.5 bg-[#d4af37] text-[#020f07] shadow-md";
+    }
+
+    // SIMULATOR SUB-MODE (BEDAH VS ARANSEMEN)
+    function switchSimMode(modeId) {
+      playBeep(450, 0.06);
+      document.querySelectorAll('.sim-panel').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.sim-mode-btn').forEach(b => {
+        b.className = "sim-mode-btn flex-1 py-1.5 text-xs font-bold rounded-lg transition text-stone-300 hover:text-stone-100 flex items-center justify-center gap-2";
+      });
+
+      if (modeId === 'bedah') {
+        document.getElementById('sim-workspace-bedah').classList.remove('hidden');
+        document.getElementById('btn-sim-bedah').className = "sim-mode-btn flex-1 py-1.5 text-xs font-bold rounded-lg transition text-[#020f07] bg-[#d4af37] flex items-center justify-center gap-2";
+      } else {
+        document.getElementById('sim-workspace-musik').classList.remove('hidden');
+        document.getElementById('btn-sim-musik').className = "sim-mode-btn flex-1 py-1.5 text-xs font-bold rounded-lg transition text-[#020f07] bg-[#d4af37] flex items-center justify-center gap-2";
+      }
+    }
+
+    // AUDIO MUTER & MASTER GAIN SWITCH
+    function toggleMasterSound() {
+      isMasterSoundOn = !isMasterSoundOn;
+      const statusText = document.getElementById('sound-status-text');
+      const soundIcon = document.getElementById('sound-icon');
+
+      if (isMasterSoundOn) {
+        statusText.innerText = "Audio Aktif";
+        soundIcon.setAttribute('data-lucide', 'volume-2');
+        soundIcon.className = "w-4 h-4 text-emerald-400";
+        if (isMusicPlaying) {
+          startSynthMusic();
+        }
+      } else {
+        statusText.innerText = "Suara Bisu";
+        soundIcon.setAttribute('data-lucide', 'volume-x');
+        soundIcon.className = "w-4 h-4 text-red-500";
+        stopSynthMusic();
+      }
+      lucide.createIcons();
+    }
+
+    // POEM SELECTOR FUNCTION
+    function selectPoem(poemKey) {
+      playBeep(600, 0.08);
+      selectedPoemKey = poemKey;
+      selectedLineIndex = null;
+      userMajasGuess = null;
+      userImajiGuess = null;
+
+      // Reset Active chip UI
+      document.querySelectorAll('.poem-chip-btn').forEach(btn => {
+        btn.className = "poem-chip-btn text-[10px] py-1.5 px-2 bg-[#020f07] text-stone-300 hover:bg-[#061c10] rounded-lg border border-emerald-950/60 transition text-center truncate";
+      });
+      document.getElementById(`btn-poem-${poemKey}`).className = "poem-chip-btn text-[10px] py-1.5 px-2 bg-[#d4af37] text-[#020f07] font-bold rounded-lg border border-[#d4af37] transition text-center truncate shadow-sm";
+
+      // Inject Poem Text
+      const poem = poemsData[poemKey];
+      document.getElementById('poem-title').innerText = poem.title;
+      document.getElementById('poem-year').innerText = poem.year;
+      document.getElementById('selected-poet-author').innerText = poem.author;
+
+      const container = document.getElementById('poem-lines-container');
+      container.innerHTML = '';
+      
+      poem.lines.forEach((line, index) => {
+        const pElement = document.createElement('p');
+        pElement.id = `line-${index}`;
+        pElement.innerText = line.text;
+        pElement.className = "py-1.5 px-3 rounded-lg border border-transparent hover:border-emerald-900/30 hover:bg-[#061c10]/60 cursor-pointer transition text-stone-300";
+        pElement.onclick = () => selectPoemLine(index);
+        container.appendChild(pElement);
+      });
+
+      // Match mood soundscape automatically on selection
+      setSynthMood(poem.defaultMood);
+
+      // Reset selection box UI
+      document.getElementById('selected-line-text').innerText = "Pilihlah salah satu baris puisi di sebelah kiri...";
+      document.getElementById('btn-submit-bedah').disabled = true;
+      document.getElementById('validation-feedback').innerText = "Baris puisi diubah. Silakan bedah struktur barunya.";
+      document.getElementById('validation-feedback').className = "text-xs font-medium text-stone-400 flex items-center gap-1.5";
+      
+      renderQuizOptions();
+    }
+
+    // POEM LINE SELECTOR
+    function selectPoemLine(index) {
+      playBeep(480, 0.06);
+      selectedLineIndex = index;
+
+      // UI update selected line style
+      document.querySelectorAll('#poem-lines-container p').forEach(p => {
+        p.className = "py-1.5 px-3 rounded-lg border border-transparent hover:border-emerald-900/30 hover:bg-[#061c10]/60 cursor-pointer transition text-stone-300";
+      });
+      
+      const selectedElement = document.getElementById(`line-${index}`);
+      selectedElement.className = "py-1.5 px-3 rounded-lg border border-[#d4af37]/50 bg-[#d4af37]/10 text-[#d4af37] font-semibold cursor-pointer transition";
+
+      // Show selection text in Dissection block
+      const poem = poemsData[selectedPoemKey];
+      document.getElementById('selected-line-text').innerText = `"${poem.lines[index].text}"`;
+
+      // Clear choices
+      userMajasGuess = null;
+      userImajiGuess = null;
+      
+      renderQuizOptions();
+      checkQuizCompletionState();
+    }
+
+    // QUIZ OPTIONS RENDERER
+    function renderQuizOptions() {
+      const majasContainer = document.getElementById('majas-options-container');
+      const imajiContainer = document.getElementById('imaji-options-container');
+
+      majasContainer.innerHTML = '';
+      imajiContainer.innerHTML = '';
+
+      majasOptions.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.innerText = opt.label;
+        btn.disabled = (selectedLineIndex === null);
+        btn.id = `majas-${opt.id}`;
+        btn.className = "w-full text-left py-2 px-3 bg-[#020f07] text-stone-300 border border-emerald-950 rounded-lg text-xs hover:bg-[#061c10] hover:text-stone-100 disabled:opacity-40 transition flex items-center justify-between";
+        btn.onclick = () => selectMajasOption(opt.id);
+        majasContainer.appendChild(btn);
+      });
+
+      imajiOptions.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.innerText = opt.label;
+        btn.disabled = (selectedLineIndex === null);
+        btn.id = `imaji-${opt.id}`;
+        btn.className = "w-full text-left py-2 px-3 bg-[#020f07] text-stone-300 border border-emerald-950 rounded-lg text-xs hover:bg-[#061c10] hover:text-stone-100 disabled:opacity-40 transition flex items-center justify-between";
+        btn.onclick = () => selectImajiOption(opt.id);
+        imajiContainer.appendChild(btn);
+      });
+    }
+
+    function selectMajasOption(id) {
+      playBeep(400, 0.05);
+      userMajasGuess = id;
+      
+      // Update Selection UI highlight
+      majasOptions.forEach(opt => {
+        const btn = document.getElementById(`majas-${opt.id}`);
+        if (opt.id === id) {
+          btn.className = "w-full text-left py-2 px-3 bg-emerald-950/80 text-emerald-300 border border-emerald-500 rounded-lg text-xs font-semibold transition flex items-center justify-between shadow-sm";
+        } else {
+          btn.className = "w-full text-left py-2 px-3 bg-[#020f07] text-stone-300 border border-emerald-950 rounded-lg text-xs hover:bg-[#061c10] hover:text-stone-100 transition flex items-center justify-between";
+        }
+      });
+
+      checkQuizCompletionState();
+    }
+
+    function selectImajiOption(id) {
+      playBeep(400, 0.05);
+      userImajiGuess = id;
+
+      imajiOptions.forEach(opt => {
+        const btn = document.getElementById('imaji-' + opt.id);
+        if (opt.id === id) {
+          btn.className = "w-full text-left py-2 px-3 bg-amber-950/80 text-[#d4af37] border border-[#d4af37]/60 rounded-lg text-xs font-semibold transition flex items-center justify-between shadow-sm";
+        } else {
+          btn.className = "w-full text-left py-2 px-3 bg-[#020f07] text-stone-300 border border-emerald-950 rounded-lg text-xs hover:bg-[#061c10] hover:text-stone-100 transition flex items-center justify-between";
+        }
+      });
+
+      checkQuizCompletionState();
+    }
+
+    function checkQuizCompletionState() {
+      const checkBtn = document.getElementById('btn-submit-bedah');
+      if (userMajasGuess && userImajiGuess && selectedLineIndex !== null) {
+        checkBtn.disabled = false;
+        document.getElementById('validation-feedback').innerText = "Form lengkap! Silakan periksa jawaban.";
+      } else {
+        checkBtn.disabled = true;
+      }
+    }
+
+    // VALIDATION LOGIC FOR DISSECTION
+    function validateBedah() {
+      const poem = poemsData[selectedPoemKey];
+      const actualLine = poem.lines[selectedLineIndex];
+
+      const feedback = document.getElementById('validation-feedback');
+      scoreTotal += 1;
+
+      if (userMajasGuess === actualLine.majas && userImajiGuess === actualLine.imaji) {
+        scoreCorrect += 1;
+        feedback.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i> <span class="text-emerald-400 font-semibold">Hebat! Analisismu 100% tepat.</span>`;
+        playSuccessSound();
+      } else {
+        feedback.innerHTML = `<i data-lucide="alert-triangle" class="w-4 h-4 text-red-400"></i> <span class="text-red-400 font-semibold">Belum tepat. Coba telaah lagi rima & citraannya.</span>`;
+        playFailSound();
+      }
+
+      // Update Score
+      document.getElementById('bedah-score').innerText = `${scoreCorrect} / ${scoreTotal}`;
+      document.getElementById('lkpd-bedah-score').innerText = `${scoreCorrect} / ${scoreTotal}`;
+
+      lucide.createIcons();
+    }
+
+    // SYNTH MOOD CHANGER
+    function setSynthMood(mood) {
+      if (isMusicPlaying) {
+        playBeep(700, 0.05);
+      }
+      currentMood = mood;
+      
+      // Update UI selection mood state
+      document.querySelectorAll('.mood-btn').forEach(btn => {
+        btn.className = "mood-btn py-2 px-3 bg-[#020f07] text-stone-300 border border-emerald-950 rounded-lg text-xs font-medium text-left flex items-center justify-between transition";
+      });
+
+      const activeMoodBtn = document.getElementById(`mood-${mood}`);
+      if (activeMoodBtn) {
+        activeMoodBtn.className = "mood-btn py-2 px-3 bg-[#d4af37] text-[#020f07] border border-[#d4af37] rounded-lg text-xs font-bold text-left flex items-center justify-between transition shadow-md";
+      }
+
+      // Update Visualizer Label
+      const label = document.getElementById('visualizer-label');
+      if (mood === 'sunyi') {
+        label.innerText = "Sayu / Sedih (Minor)";
+        label.className = "text-[9px] bg-blue-950 text-blue-300 border border-blue-900/30 px-1.5 py-0.5 rounded uppercase font-bold";
+        changeTempo(50);
+      } else if (mood === 'gelora') {
+        label.innerText = "Bergelora / Heroik";
+        label.className = "text-[9px] bg-red-950 text-red-300 border border-red-900/30 px-1.5 py-0.5 rounded uppercase font-bold";
+        changeTempo(110);
+      } else if (mood === 'tenang') {
+        label.innerText = "Teduh / Syahdu";
+        label.className = "text-[9px] bg-emerald-950/80 text-emerald-300 border border-emerald-900/40 px-1.5 py-0.5 rounded uppercase font-bold";
+        changeTempo(65);
+      } else if (mood === 'misteri') {
+        label.innerText = "Disonan / Misteri";
+        label.className = "text-[9px] bg-purple-950 text-purple-300 border border-purple-900/30 px-1.5 py-0.5 rounded uppercase font-bold";
+        changeTempo(75);
+      }
+
+      // Refresh loop settings instantly if playing
+      if (isMusicPlaying) {
+        stopSynthMusic();
+        startSynthMusic();
+      }
+    }
+
+    // TEMPO SLIDER CONTROLLER
+    function changeTempo(value) {
+      currentTempo = parseInt(value);
+      document.getElementById('lbl-tempo').innerText = `${value} BPM`;
+      document.getElementById('slider-tempo').value = value;
+      
+      if (isMusicPlaying) {
+        stopSynthMusic();
+        startSynthMusic();
+      }
+    }
+
+    // WORKSPACE LOGGER TO WORKsheet
+    function saveSimDataToLKPD() {
+      playBeep(750, 0.1);
+      
+      // Update selected poem on LKPD
+      const currentPoem = poemsData[selectedPoemKey];
+      document.getElementById('lkpd-puisi-selected').innerText = `${currentPoem.title} (${currentPoem.author})`;
+
+      // Update Amanat
+      const inputVal = document.getElementById('sim-input-amanat').value.trim();
+      const amanatBox = document.getElementById('lkpd-amanat-text');
+      
+      if (inputVal !== "") {
+        amanatBox.innerText = `"${inputVal}"`;
+        amanatBox.className = "bg-[#061c10] p-2 rounded border border-emerald-950 text-[11px] text-[#d4af37] italic min-h-[50px] max-h-[80px] overflow-y-auto no-scrollbar";
+      } else {
+        amanatBox.innerText = "Log kosong. Isikan amanat terlebih dahulu.";
+        amanatBox.className = "bg-[#061c10] p-2 rounded border border-emerald-950 text-[11px] text-red-400 italic min-h-[44px] max-h-[50px] overflow-y-auto no-scrollbar";
+      }
+
+      // Automatically trigger visual alert feedback
+      const saveBtn = document.querySelector('button[onclick="saveSimDataToLKPD()"]');
+      const originalText = saveBtn.innerHTML;
+      saveBtn.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4"></i> Tersimpan!`;
+      saveBtn.className = "col-span-4 bg-emerald-600 border border-emerald-500 text-stone-100 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5";
+      lucide.createIcons();
+
+      setTimeout(() => {
+        saveBtn.innerHTML = originalText;
+        saveBtn.className = "col-span-4 bg-[#061c10] hover:bg-[#0a2f1a] border border-emerald-900/40 text-stone-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5";
+        lucide.createIcons();
+      }, 1500);
+    }
+
+    // BUILD STRUCTURED TEXT DATA FOR DOWNLOAD
+    function buildLKPDTextContent() {
+      const nama = document.getElementById('lkpd-nama').value || 'Tanpa Nama';
+      const kelas = document.getElementById('lkpd-kelas').value || 'Fase F';
+      const absen = document.getElementById('lkpd-absen').value || '-';
+      const nisn = document.getElementById('lkpd-nisn').value || '-';
+      
+      const puisiSelected = document.getElementById('lkpd-puisi-selected').innerText;
+      const score = document.getElementById('lkpd-bedah-score').innerText;
+      const amanat = document.getElementById('lkpd-amanat-text').innerText;
+      const q1 = document.getElementById('lkpd-q1').value || 'Belum diisi';
+      const q2 = document.getElementById('lkpd-q2').value || 'Belum diisi';
+
+      return `============================================================
+              LAPORAN LKPD LAB MAYA SASTRA INDONESIA
+                     SMA NEGERI 1 SUKASADA
+============================================================
+I. IDENTITAS PESERTA DIDIK
+------------------------------------------------------------
+Nama Lengkap : ${nama}
+Kelas        : ${kelas}
+Nomor Absen  : ${absen}
+NISN / NIS   : ${nisn}
+Waktu Akses  : ${new Date().toLocaleString('id-ID')} WITA
+
+II. RIWAYAT EKSPERIMEN BEDAH STRUKTUR (SIMULASI)
+------------------------------------------------------------
+Puisi Terakhir : ${puisiSelected}
+Skor Evaluasi  : ${score}
+
+III. LOG ANALISIS BATIN PUISI
+------------------------------------------------------------
+Tafsir Amanat  : 
+${amanat}
+
+IV. LEMBAR REFLEKSI TEORETIS & MUSIKALISASI
+------------------------------------------------------------
+Pertanyaan 1:
+Bagaimana hubungan antara pemilihan aransemen instrumen/suasana 
+musik (seperti Sunyi/Gelora) dengan penyampaian rasa (feeling) 
+dalam puisi?
+
+Jawaban Siswa:
+${q1}
+
+------------------------------------------------------------
+Pertanyaan 2:
+Mengapa tipografi dan diksi termasuk ke dalam struktur fisik 
+sementara amanat masuk ke dalam struktur batin?
+
+Jawaban Siswa:
+${q2}
+
+------------------------------------------------------------
+Validasi Kode Keamanan : SMAN1SKD-LABMAYA-PUISI-2026
+Status                 : Terverifikasi oleh Sistem SMAN 1 SKD
+============================================================`;
+    }
+
+    // DOWNLOAD LKPD DATA AS .TXT FILE
+    function downloadLKPD() {
+      playBeep(880, 0.15);
+      const namaSiswa = document.getElementById('lkpd-nama').value.trim() || 'Siswa_Lab_Maya';
+      const kelasSiswa = document.getElementById('lkpd-kelas').value.trim() || 'Fase_F';
+      
+      // Format file name safely
+      const safeNama = namaSiswa.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+      const safeKelas = kelasSiswa.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+      const fileName = `LKPD_Puisi_SMAN1SKD_${safeNama}_${safeKelas}.txt`;
+
+      const textContent = buildLKPDTextContent();
+      const blob = new Blob([textContent], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = fileName;
+      
+      document.body.appendChild(link);
+      link.click();
+      
+      // Cleanup
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    // PRINT REPORT (EXPORTS CLEAN POPUP TEXT READY TO PRINT)
+    function printLKPD() {
+      playBeep(600, 0.1);
+      const reportContent = buildLKPDTextContent();
+
+      const printWindow = window.open('', '_blank');
+      printWindow.document.write(`
+        <html>
+          <head>
+            <title>Cetak Laporan LKPD - SMAN 1 Sukasada</title>
+            <style>
+              body {
+                font-family: monospace;
+                font-size: 13px;
+                line-height: 1.5;
+                background: #ffffff;
+                color: #000000;
+                padding: 30px;
+              }
+              pre {
+                white-space: pre-wrap;
+                word-wrap: break-word;
+              }
+              @media print {
+                body { padding: 0; }
+              }
+            </style>
+          </head>
+          <body>
+            <pre>${reportContent}</pre>
+            <script {
+              window.onload = function() {
+                window.print();
+              };
+            <\/script>
+          </body>
+        </html>
+      `);
+      printWindow.document.close();
+    }
+
+    // ANIMATED VISUALIZER BARS
+    function initVisualizer() {
+      const container = document.getElementById('visualizer-container');
+      container.innerHTML = '';
+      for (let i = 0; i < 24; i++) {
+        const bar = document.createElement('div');
+        bar.className = "w-2.5 bg-[#d4af37] rounded-t-sm transition-all duration-300 transform origin-bottom";
+        bar.style.height = "15%";
+        container.appendChild(bar);
+      }
+    }
+
+    function animateVisualizerBars() {
+      const container = document.getElementById('visualizer-container');
+      const bars = container.children;
+      for (let i = 0; i < bars.length; i++) {
+        // Generate values according to mood
+        let multiplier = 20;
+        if (currentMood === 'gelora') multiplier = 95;
+        else if (currentMood === 'sunyi') multiplier = 40;
+        else if (currentMood === 'tenang') multiplier = 55;
+        else if (currentMood === 'misteri') multiplier = 70;
+
+        let heightVal = Math.floor(Math.random() * multiplier) + 15;
+        bars[i].style.height = `${heightVal}%`;
+        
+        // Colors according to mood
+        if (currentMood === 'gelora') {
+          bars[i].className = "w-2.5 bg-red-500 rounded-t-sm transition-all duration-150 transform origin-bottom";
+        } else if (currentMood === 'sunyi') {
+          bars[i].className = "w-2.5 bg-blue-500 rounded-t-sm transition-all duration-300 transform origin-bottom";
+        } else if (currentMood === 'tenang') {
+          bars[i].className = "w-2.5 bg-[#d4af37] rounded-t-sm transition-all duration-200 transform origin-bottom";
+        } else if (currentMood === 'misteri') {
+          bars[i].className = "w-2.5 bg-purple-500 rounded-t-sm transition-all duration-250 transform origin-bottom";
+        }
+      }
+    }
+
+    // SIMULASI PROSES LOADING SPLASH SCREEN
+    function runSplashLoading() {
+      const loadingPhrases = [
+        "Membuka lembaran manuskrip sastra...",
+        "Menyelaraskan rima dan citraan...",
+        "Menghangatkan instrumen musik latar...",
+        "Menyiapkan Lembar Kerja Peserta Didik...",
+        "Lab Maya SMAN 1 Sukasada Siap!"
+      ];
+      
+      const loadingBar = document.getElementById('splash-loading-bar');
+      const loadingPercent = document.getElementById('splash-loading-percent');
+      const loadingText = document.getElementById('splash-loading-text');
+      
+      let progress = 0;
+      const interval = setInterval(() => {
+        progress += Math.floor(Math.random() * 8) + 4;
+        if (progress > 100) progress = 100;
+
+        loadingBar.style.width = `${progress}%`;
+        loadingPercent.innerText = `${progress}%`;
+
+        // Ubah frasa teks loading sesuai persentase progres
+        const phraseIndex = Math.floor((progress / 100) * (loadingPhrases.length - 1));
+        loadingText.innerText = loadingPhrases[phraseIndex];
+
+        if (progress >= 100) {
+          clearInterval(interval);
+          setTimeout(() => {
+            // Main chime lembut tanda loading selesai
+            playChime();
+            
+            // Transisi sembunyikan loading & tampilkan tombol mulai
+            document.getElementById('splash-loading-container').classList.add('hidden');
+            const actionContainer = document.getElementById('splash-action-container');
+            actionContainer.classList.remove('hidden');
+            actionContainer.classList.add('animate-fade-in');
+          }, 300);
+        }
+      }, 100);
+    }
+
+    // TOMBOL MULAI DIKLIK (MEMULAI APLIKASI & RESUME AUDIO)
+    function startApp() {
+      // Inisialisasi Audio Context dari interaksi pengguna langsung
+      getAudioContext().resume().then(() => {
+        // Main startup chord megah
+        playStartupChord();
+
+        // Fade out splash screen
+        const splash = document.getElementById('splash-screen');
+        splash.classList.replace('opacity-100', 'opacity-0');
+        setTimeout(() => {
+          splash.classList.add('hidden');
+        }, 700);
+      });
+    }
+
+    // ONLOAD INIT HANDLER
+    window.onload = function() {
+      lucide.createIcons();
+      initVisualizer();
+      selectPoem('hujan');
+      
+      // Jalankan proses loading setelah elemen web siap
+      runSplashLoading();
+    };
+  </script>
+</body>
+</html>
